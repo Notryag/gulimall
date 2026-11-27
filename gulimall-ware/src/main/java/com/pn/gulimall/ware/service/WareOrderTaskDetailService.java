@@ -1,0 +1,20 @@
+// Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
+package com.pn.gulimall.ware.service;
+
+import com.baomidou.mybatisplus.spring.service.IService;
+import com.pn.gulimall.common.utils.PageUtils;
+import com.pn.gulimall.ware.entity.WareOrderTaskDetailEntity;
+
+import java.util.Map;
+
+/**
+ * 库存工作单
+ *
+ * @author wanwgei
+ * @email i@weiwang.com
+ * @date 2020-09-13 10:47:27
+ */
+public interface WareOrderTaskDetailService extends IService<WareOrderTaskDetailEntity> {
+
+    PageUtils queryPage(Map<String, Object> params);
+}

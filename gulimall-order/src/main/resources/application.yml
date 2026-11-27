@@ -1,0 +1,16 @@
+server:
+  address: "${GULIMALL_BIND_ADDRESS:127.0.0.1}"
+  port: 9000
+
+spring:
+  application:
+    name: gulimall-order
+  datasource:
+    url: "jdbc:mysql://${GULIMALL_DB_HOST:127.0.0.1}:${GULIMALL_DB_PORT:13307}/gulimall_oms?connectionTimeZone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true"
+    username: "${GULIMALL_DB_USER:gulimall}"
+    password: "${GULIMALL_DB_PASSWORD:gulimall_dev_password}"
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto

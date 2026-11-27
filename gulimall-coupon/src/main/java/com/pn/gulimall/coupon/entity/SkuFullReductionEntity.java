@@ -1,0 +1,45 @@
+// Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
+package com.pn.gulimall.coupon.entity;
+
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.math.BigDecimal;
+import java.io.Serializable;
+import lombok.Data;
+
+/**
+ * 商品满减信息
+ *
+ * @author wanwgei
+ * @email i@weiwang.com
+ * @date 2020-09-13 10:52:21
+ */
+@Data
+@TableName("sms_sku_full_reduction")
+public class SkuFullReductionEntity implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * id
+	 */
+	@TableId
+	private Long id;
+	/**
+	 * spu_id
+	 */
+	private Long skuId;
+	/**
+	 * 满多少
+	 */
+	private BigDecimal fullPrice;
+	/**
+	 * 减多少
+	 */
+	private BigDecimal reducePrice;
+	/**
+	 * 是否参与其他优惠
+	 */
+	private Integer addOther;
+
+}
