@@ -5,6 +5,12 @@ server:
 spring:
   application:
     name: gulimall-product
+  cloud:
+    nacos:
+      discovery:
+        server-addr: "${GULIMALL_NACOS_SERVER_ADDR:127.0.0.1:8848}"
+        ip: "${GULIMALL_NACOS_REGISTER_IP:127.0.0.1}"
+        enabled: ${GULIMALL_NACOS_ENABLED:true}
   datasource:
     url: "jdbc:mysql://${GULIMALL_DB_HOST:127.0.0.1}:${GULIMALL_DB_PORT:13307}/gulimall_pms?connectionTimeZone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true"
     username: "${GULIMALL_DB_USER:gulimall}"

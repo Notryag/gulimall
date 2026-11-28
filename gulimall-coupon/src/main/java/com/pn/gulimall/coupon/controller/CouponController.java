@@ -2,6 +2,7 @@
 package com.pn.gulimall.coupon.controller;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import com.pn.gulimall.common.utils.PageUtils;
@@ -31,6 +32,13 @@ import com.pn.gulimall.coupon.service.CouponService;
 public class CouponController {
     @Autowired
     private CouponService couponService;
+
+    @GetMapping("/member/list")
+    public R getMemberCoupons() {
+        return R.ok()
+                .put("provider", "gulimall-coupon")
+                .put("coupons", List.of(Map.of("name", "会员测试券", "amount", 10)));
+    }
 
     /**
      * 列表

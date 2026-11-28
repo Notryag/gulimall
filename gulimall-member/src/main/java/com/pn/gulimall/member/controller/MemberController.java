@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pn.gulimall.member.entity.MemberEntity;
+import com.pn.gulimall.member.feign.CouponFeignClient;
 import com.pn.gulimall.member.service.MemberService;
 
 
@@ -29,8 +29,20 @@ import com.pn.gulimall.member.service.MemberService;
 @RestController
 @RequestMapping("member/member")
 public class MemberController {
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
+    private final CouponFeignClient couponFeignClient;
+
+    public MemberController(MemberService memberService, CouponFeignClient couponFeignClient) {
+        this.memberService = memberService;
+        this.couponFeignClient = couponFeignClient;
+    }
+
+    @GetMapping("/coupons")
+    public R getCoupons() {
+        return R.ok()
+                .put("caller", "gulimall-member")
+                .put("couponResponse", couponFeignClient.getMemberCoupons());
+    }
 
     /**
      * 列表
