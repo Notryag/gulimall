@@ -3,6 +3,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
+application*-local.yml
+application*-local.yaml
+/gulimall-third-party/src/main/resources/application.yml
 
 ### IntelliJ IDEA ###
 .idea/

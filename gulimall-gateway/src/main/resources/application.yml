@@ -42,6 +42,14 @@ spring:
                 - Path=/api/product/**
               filters:
                 - RewritePath=/api/(?<segment>/?.*),/$\{segment}
+
+            - id: third_party_route
+              uri: lb://gulimall-third-party
+              predicates:
+                - Path=/api/thirdparty/**
+              filters:
+                - RewritePath=/api/thirdparty/(?<segment>/?.*),/$\{segment}
+
             - id: admin-login
               uri: lb://gulimall-admin
               predicates:

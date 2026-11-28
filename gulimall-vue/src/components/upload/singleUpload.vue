@@ -1,115 +1,75 @@
-<template> 
+<template>
   <div>
     <el-upload
-      action="http://up-z2.qiniu.com"
-      :data="dataObj"
+      action=""
+      accept="image/jpeg,image/png"
       list-type="picture"
-      :multiple="false" :show-file-list="showFileList"
+      :multiple="false"
       :file-list="fileList"
-      :before-upload="beforeUpload"
+      :show-file-list="Boolean(value)"
+      :disabled="uploading"
+      :before-upload="validateImage"
+      :http-request="uploadToOss"
       :on-remove="handleRemove"
       :on-success="handleUploadSuccess"
+      :on-error="handleUploadError"
       :on-preview="handlePreview">
       <el-button size="small" type="primary">点击上传</el-button>
-      <div slot="tip" class="el-upload__tip">只能上传jpg/png文件，且不超过10MB</div>
+      <div slot="tip" class="el-upload__tip">只能上传 JPG、PNG 文件，且不超过 10 MB</div>
     </el-upload>
     <el-dialog :visible.sync="dialogVisible">
-      <img width="100%" :src="fileList[0].url" alt="">
+      <img width="100%" :src="previewUrl" alt="">
     </el-dialog>
   </div>
 </template>
-<script>
-   import {policy} from './policy'
-   import { getUUID } from '@/utils'
 
-  export default {
-    name: 'singleUpload',
-    props: {
-      value: String
-    },
-    computed: {
-      imageUrl() {
-        return this.value;
-      },
-      imageName() {
-        if (this.value != null && this.value !== '') {
-          return this.value.substr(this.value.lastIndexOf("/") + 1);
-        } else {
-          return null;
-        }
-      },
-      fileList() {
-        return [{
-          name: this.imageName,
-          url: this.imageUrl
-        }]
-      },
-      showFileList: {
-        get: function () {
-          return this.value !== null && this.value !== ''&& this.value!==undefined;
-        },
-        set: function (newValue) {
-        }
+<script>
+import { showUploadError, uploadToOss, validateImage } from './upload'
+
+export default {
+  name: 'singleUpload',
+  props: {
+    value: String
+  },
+  data() {
+    return {
+      uploading: false,
+      dialogVisible: false,
+      previewUrl: ''
+    }
+  },
+  computed: {
+    fileList() {
+      if (!this.value) {
+        return []
       }
+      return [{
+        name: this.value.slice(this.value.lastIndexOf('/') + 1),
+        url: this.value
+      }]
+    }
+  },
+  methods: {
+    validateImage,
+    uploadToOss(options) {
+      this.uploading = true
+      return uploadToOss(options)
     },
-    data() {
-      return {
-        dataObj: {
-          policy: '',
-          signature: '',
-          key: '',
-          ossaccessKeyId: '',
-          dir: '',
-          host: '',
-          token:''
-          // callback:'',
-        },
-        dialogVisible: false,
-      };
+    handleUploadSuccess(response) {
+      this.uploading = false
+      this.$emit('input', response.url)
     },
-    methods: {
-      emitInput(val) {
-        this.$emit('input', val)
-      },
-      handleRemove(file, fileList) {
-        this.emitInput('');
-      },
-      handlePreview(file) {
-        this.dialogVisible = true;
-      },
-      beforeUpload(file) {
-        let _self = this;
-        return new Promise((resolve, reject) => {
-          policy().then(response => {
-            console.log("响应的数据",response);
-            // _self.dataObj.policy = response.data.policy;
-            // _self.dataObj.signature = response.data.signature;
-            // _self.dataObj.ossaccessKeyId = response.data.accessid;
-            // _self.dataObj.key = response.data.dir +getUUID()+'_${filename}';
-            _self.dataObj.key = getUUID()+'_'+file.name;
-            // _self.dataObj.dir = response.data.dir;
-            // _self.dataObj.host = response.data.host;
-            _self.dataObj.token = response.data.upToken;
-            console.log("响应的数据222。。。",_self.dataObj);
-            resolve(true)
-          }).catch(err => {
-            reject(false)
-          })
-        })
-      },
-      handleUploadSuccess(res, file) {
-        console.log("上传成功...")
-        this.showFileList = true;
-        this.fileList.pop();
-        // this.fileList.push({name: file.name, url: this.dataObj.host + '/' + this.dataObj.key.replace("${filename}",file.name) });
-        this.fileList.push({name: file.name, url: "http://rcsucl8tn.hn-bkt.clouddn.com/"+this.dataObj.key });
-        this.emitInput(this.fileList[0].url);
-      }
+    handleUploadError(error) {
+      this.uploading = false
+      showUploadError.call(this, error)
+    },
+    handleRemove() {
+      this.$emit('input', '')
+    },
+    handlePreview(file) {
+      this.previewUrl = file.url
+      this.dialogVisible = true
     }
   }
+}
 </script>
-<style>
-
-</style>
-
-

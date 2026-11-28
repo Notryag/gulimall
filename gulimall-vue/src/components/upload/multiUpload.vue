@@ -1,132 +1,106 @@
 <template>
   <div>
     <el-upload
-      action="http://up-z2.qiniu.com"
-      :data="dataObj"
+      ref="uploader"
+      action=""
+      accept="image/jpeg,image/png"
+      multiple
       :list-type="listType"
       :file-list="fileList"
-      :before-upload="beforeUpload"
+      :before-upload="validateImage"
+      :http-request="uploadToOss"
       :on-remove="handleRemove"
       :on-success="handleUploadSuccess"
+      :on-error="showUploadError"
       :on-preview="handlePreview"
       :limit="maxCount"
       :on-exceed="handleExceed"
-      :show-file-list="showFile"
-    >
+      :show-file-list="showFile">
       <i class="el-icon-plus"></i>
     </el-upload>
     <el-dialog :visible.sync="dialogVisible">
-      <img width="100%" :src="dialogImageUrl" alt />
+      <img width="100%" :src="dialogImageUrl" alt="">
     </el-dialog>
   </div>
 </template>
+
 <script>
-import { policy } from "./policy";
-import { getUUID } from '@/utils'
+import { showUploadError, uploadToOss, validateImage } from './upload'
+
 export default {
-  name: "multiUpload",
+  name: 'multiUpload',
   props: {
-    //图片属性数组
-    value: Array,
-    //最大上传图片数量
+    value: {
+      type: Array,
+      default: () => []
+    },
     maxCount: {
       type: Number,
       default: 30
     },
-    listType:{
+    listType: {
       type: String,
-      default: "picture-card"
+      default: 'picture-card'
     },
-    showFile:{
+    showFile: {
       type: Boolean,
       default: true
     }
-
   },
   data() {
     return {
-      dataObj: {
-        policy: "",
-        signature: "",
-        key: "",
-        ossaccessKeyId: "",
-        dir: "",
-        host: "",
-        uuid: "",
-        token:''
-      },
+      fileList: [],
+      publishedUrls: [],
       dialogVisible: false,
-      dialogImageUrl: null
-    };
-  },
-  computed: {
-    fileList() {
-      let fileList = [];
-      for (let i = 0; i < this.value.length; i++) {
-        fileList.push({ url: this.value[i] });
-      }
-
-      return fileList;
+      dialogImageUrl: ''
     }
   },
-  mounted() {},
-  methods: {
-    emitInput(fileList) {
-      let value = [];
-      for (let i = 0; i < fileList.length; i++) {
-        value.push(fileList[i].url);
+  watch: {
+    value: {
+      immediate: true,
+      deep: true,
+      handler(value) {
+        const urls = value || []
+        // 保留 Element UI 中正在上传的文件，避免 v-model 回写时重置列表。
+        if (urls.length === this.publishedUrls.length &&
+            urls.every((url, index) => url === this.publishedUrls[index])) {
+          return
+        }
+
+        if (this.$refs.uploader) {
+          this.$refs.uploader.abort()
+        }
+        this.publishedUrls = urls.slice()
+        this.fileList = urls.map(url => ({ name: url.slice(url.lastIndexOf('/') + 1), url }))
       }
-      this.$emit("input", value);
+    }
+  },
+  methods: {
+    validateImage,
+    uploadToOss,
+    showUploadError,
+    emitInput(files) {
+      const urls = files.filter(file => file.status === 'success').map(file => file.url)
+      this.publishedUrls = urls.slice()
+      this.$emit('input', urls)
     },
-    handleRemove(file, fileList) {
-      this.emitInput(fileList);
+    handleUploadSuccess({ url }, file, files) {
+      if (file.url && file.url.startsWith('blob:')) {
+        URL.revokeObjectURL(file.url)
+      }
+      this.$set(file, 'url', url)
+      this.emitInput(files)
+    },
+    handleRemove(file, files) {
+      this.emitInput(files)
     },
     handlePreview(file) {
-      this.dialogVisible = true;
-      this.dialogImageUrl = file.url;
+      this.dialogImageUrl = file.url
+      this.dialogVisible = true
     },
-    beforeUpload(file) {
-      let _self = this;
-      return new Promise((resolve, reject) => {
-        policy()
-          .then(response => {
-            console.log("这是什么${filename}");
-            // _self.dataObj.policy = response.data.policy;
-            // _self.dataObj.signature = response.data.signature;
-            // _self.dataObj.ossaccessKeyId = response.data.accessid;
-            // _self.dataObj.key = response.data.dir +getUUID()+"_${filename}";
-            // _self.dataObj.dir = response.data.dir;
-            // _self.dataObj.host = response.data.host;
-            _self.dataObj.token = response.data.upToken;
-            _self.dataObj.key = getUUID()+'_'+file.name;
-            resolve(true);
-          })
-          .catch(err => {
-            console.log("出错了...",err)
-            reject(false);
-          });
-      });
-    },
-    handleUploadSuccess(res, file) {
-      this.fileList.push({
-        name: file.name,
-        // url: this.dataObj.host + "/" + this.dataObj.dir + "/" + file.name； 替换${filename}为真正的文件名
-        // url: this.dataObj.host + "/" + this.dataObj.key.replace("${filename}",file.name)
-        url: "http://rcsucl8tn.hn-bkt.clouddn.com/"+this.dataObj.key
-      });
-      this.emitInput(this.fileList);
-    },
-    handleExceed(files, fileList) {
-      this.$message({
-        message: "最多只能上传" + this.maxCount + "张图片",
-        type: "warning",
-        duration: 1000
-      });
+    handleExceed() {
+      this.$message.warning('最多只能上传 ' + this.maxCount + ' 张图片')
     }
   }
-};
+}
 </script>
-<style>
-</style>
-
-

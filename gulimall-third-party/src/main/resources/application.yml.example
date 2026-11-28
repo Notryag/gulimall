@@ -1,0 +1,22 @@
+server:
+  address: "${GULIMALL_BIND_ADDRESS:127.0.0.1}"
+  port: 30000
+
+spring:
+  application:
+    name: gulimall-third-party
+  cloud:
+    nacos:
+      discovery:
+        server-addr: "${GULIMALL_NACOS_SERVER_ADDR:127.0.0.1:8848}"
+        ip: "${GULIMALL_NACOS_REGISTER_IP:127.0.0.1}"
+        enabled: ${GULIMALL_NACOS_ENABLED:true}
+
+gulimall:
+  oss:
+    enabled: false
+    region: cn-beijing
+    bucket: ""
+    access-key-id: ""
+    access-key-secret: ""
+    test-jpeg: ""
