@@ -1,0 +1,23 @@
+server:
+  address: "${GULIMALL_BIND_ADDRESS:127.0.0.1}"
+  port: 88
+
+spring:
+  application:
+    name: gulimall-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: "${GULIMALL_NACOS_SERVER_ADDR:127.0.0.1:8848}"
+        ip: "${GULIMALL_NACOS_REGISTER_IP:127.0.0.1}"
+        enabled: ${GULIMALL_NACOS_ENABLED:true}
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: member-coupons
+              uri: lb://gulimall-member
+              predicates:
+                - Path=/api/member/member/coupons
+              filters:
+                - StripPrefix=1
