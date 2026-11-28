@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 
@@ -25,6 +26,14 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
+
+    @GetMapping("/list/tree")
+    public R listTree(){
+
+        List<CategoryEntity> entityList = categoryService.listWithTree();
+
+        return R.ok().put("data",entityList);
+    }
     /**
      * 列表
      */
@@ -55,6 +64,11 @@ public class CategoryController {
 
         return R.ok();
     }
+    @PostMapping("/update/sort")
+    public R updateSort(@RequestBody List<CategoryEntity> categoryList){
+        categoryService.updateBatchById(categoryList);
+        return R.ok();
+    }
 
     /**
      * 修改
@@ -71,7 +85,9 @@ public class CategoryController {
      */
     @PostMapping("/delete")
     public R delete(@RequestBody Long[] catIds){
-		categoryService.removeByIds(Arrays.asList(catIds));
+//		categoryService.removeByIds(Arrays.asList(catIds));
+
+        categoryService.removeMenuByIds(Arrays.asList(catIds));
 
         return R.ok();
     }

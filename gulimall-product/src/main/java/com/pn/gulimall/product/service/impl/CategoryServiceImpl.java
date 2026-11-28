@@ -11,7 +11,10 @@ import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.CategoryService;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service("categoryService")
@@ -25,6 +28,42 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryDao, CategoryEntity
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public List<CategoryEntity> listWithTree() {
+
+        List<CategoryEntity> categoryEntities = baseMapper.selectList(null);
+
+        List<CategoryEntity> levelMenus = categoryEntities.stream().filter(categoryEntity -> categoryEntity.getCatLevel() == 1)
+                .map(categoryEntity -> {
+                    categoryEntity.setChildren(getChildrens(categoryEntity, categoryEntities));
+                    return categoryEntity;
+                })
+                .sorted((menu, menu2) -> {
+                    return (menu.getSort() == null ? 0 : menu.getSort()) - (menu2.getSort() == null ? 0 : menu2.getSort());
+                })
+                .collect(Collectors.toList());
+
+        return levelMenus;
+    }
+
+    @Override
+    public void removeMenuByIds(List<Long> list) {
+//        todo 检查当前的菜单是否被别的地方引用
+        baseMapper.deleteBatchIds(list);
+    }
+
+    private List<CategoryEntity> getChildrens(CategoryEntity root, List<CategoryEntity> all) {
+        List<CategoryEntity> collect = all.stream().filter(categoryEntity -> {
+            return categoryEntity.getParentCid() == root.getCatId();
+        }).map(categoryEntity -> {
+            categoryEntity.setChildren(getChildrens(categoryEntity, all));
+            return categoryEntity;
+        }).sorted((menu, menu2) -> {
+            return (menu.getSort() == null ? 0 : menu.getSort()) - (menu2.getSort() == null ? 0 : menu2.getSort());
+        }).collect(Collectors.toList());
+        return collect;
     }
 
 }

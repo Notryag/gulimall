@@ -30,6 +30,18 @@ spring:
                   - token
                 allowCredentials: true
           routes:
+            - id: member-coupons
+              uri: lb://gulimall-member
+              predicates:
+                - Path=/api/member/member/coupons
+              filters:
+                - StripPrefix=1
+            - id: product_route
+              uri: lb://gulimall-product
+              predicates:
+                - Path=/api/product/**
+              filters:
+                - RewritePath=/api/(?<segment>/?.*),/$\{segment}
             - id: admin-login
               uri: lb://gulimall-admin
               predicates:
@@ -37,9 +49,3 @@ spring:
               filters:
                 - StripPrefix=1
                 - PrefixPath=/gulimall-admin
-            - id: member-coupons
-              uri: lb://gulimall-member
-              predicates:
-                - Path=/api/member/member/coupons
-              filters:
-                - StripPrefix=1
