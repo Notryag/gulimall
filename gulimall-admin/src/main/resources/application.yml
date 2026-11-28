@@ -1,0 +1,61 @@
+# Adapted from the course admin module for the local Docker services.
+server:
+  address: "${GULIMALL_BIND_ADDRESS:127.0.0.1}"
+  port: 8080
+  servlet:
+    context-path: /gulimall-admin
+
+spring:
+  application:
+    name: gulimall-admin
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  datasource:
+    druid:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: "jdbc:mysql://${GULIMALL_DB_HOST:127.0.0.1}:${GULIMALL_DB_PORT:13307}/gulimall_admin?connectionTimeZone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true"
+      username: "${GULIMALL_DB_USER:gulimall}"
+      password: "${GULIMALL_DB_PASSWORD:gulimall_dev_password}"
+      validation-query: SELECT 1
+      stat-view-servlet:
+        enabled: false
+  mvc:
+    throw-exception-if-no-handler-found: true
+    pathmatch:
+      matching-strategy: ant-path-matcher
+  cloud:
+    nacos:
+      discovery:
+        server-addr: "${GULIMALL_NACOS_SERVER_ADDR:127.0.0.1:8848}"
+        ip: "${GULIMALL_NACOS_REGISTER_IP:127.0.0.1}"
+        enabled: ${GULIMALL_NACOS_ENABLED:true}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.shf.gulimall.admin.modules.*.entity
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-value: -1
+      logic-not-delete-value: 0
+    banner: false
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+
+renren:
+  redis:
+    open: false
+  shiro:
+    redis: false
+  jwt:
+    secret: "${GULIMALL_ADMIN_JWT_SECRET:gulimall-local-development-jwt-key}"
+    expire: 604800
+    header: token

@@ -14,7 +14,29 @@ spring:
     gateway:
       server:
         webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - http://127.0.0.1:8081
+                  - http://localhost:8081
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                allowedHeaders:
+                  - Content-Type
+                  - token
+                allowCredentials: true
           routes:
+            - id: admin-login
+              uri: lb://gulimall-admin
+              predicates:
+                - Path=/api/sys/**,/api/captcha.jpg
+              filters:
+                - StripPrefix=1
+                - PrefixPath=/gulimall-admin
             - id: member-coupons
               uri: lb://gulimall-member
               predicates:

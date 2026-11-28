@@ -8,7 +8,7 @@
         exit 1
     fi
 
-    for schema in sms ums oms wms; do
+    for schema in sms ums oms wms admin; do
         printf 'GRANT ALL PRIVILEGES ON `gulimall\\_%s`.* TO '\''%s'\''@'\''%%'\'';\n' "$schema" "$MYSQL_USER"
     done | MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=SOCKET --user=root
 )

@@ -17,6 +17,7 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>gulimall-admin</module>
         <module>gulimall-common</module>
         <module>gulimall-coupon</module>
         <module>gulimall-gateway</module>
