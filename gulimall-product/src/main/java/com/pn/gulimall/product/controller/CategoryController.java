@@ -6,6 +6,7 @@ import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -75,7 +76,7 @@ public class CategoryController {
      */
     @PostMapping("/update")
     public R update(@RequestBody CategoryEntity category){
-		categoryService.updateById(category);
+		categoryService.updateCascade(category);
 
         return R.ok();
     }
