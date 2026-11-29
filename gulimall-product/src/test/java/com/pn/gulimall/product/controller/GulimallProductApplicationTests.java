@@ -5,16 +5,30 @@ import com.aliyun.sdk.service.oss2.credentials.StaticCredentialsProvider;
 import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
 import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.BinaryData;
+import com.pn.gulimall.product.service.CategoryService;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+@Slf4j
 class GulimallProductApplicationTests {
+
+    @Autowired
+    CategoryService categoryService;
+
+    @Test
+    public void TestFindPath() {
+        Long[] catelogPath = categoryService.findCatelogPath(1L);
+        log.info("catelogPath:{}", Arrays.toString(catelogPath));
+    }
 
     @Test
     void testUpload() throws Exception {

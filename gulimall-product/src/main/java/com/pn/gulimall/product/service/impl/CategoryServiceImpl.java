@@ -11,7 +11,8 @@ import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.CategoryService;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -53,6 +54,29 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryDao, CategoryEntity
 //        todo 检查当前的菜单是否被别的地方引用
         baseMapper.deleteBatchIds(list);
     }
+
+    /**
+     * 找到cateLlogId的完整路径
+     * @param catelogId
+     * @return
+     */
+    @Override
+    public Long[] findCatelogPath(Long catelogId) {
+        List<Long> list = new ArrayList<>();
+        List<Long> parentPath =  findParentPaths(catelogId, list);
+        Collections.reverse(parentPath);
+        return parentPath.toArray(new Long[parentPath.size()]);
+    }
+
+    private List<Long> findParentPaths(Long catelogId, List<Long> list) {
+        list.add(catelogId);
+        CategoryEntity category = this.getById(catelogId);
+        if (category.getParentCid() != 0) {
+            findParentPaths(category.getParentCid(), list);
+        }
+        return list;
+    }
+
 
     private List<CategoryEntity> getChildrens(CategoryEntity root, List<CategoryEntity> all) {
         List<CategoryEntity> collect = all.stream().filter(categoryEntity -> {
