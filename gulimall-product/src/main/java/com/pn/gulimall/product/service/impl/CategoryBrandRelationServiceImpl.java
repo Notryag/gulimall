@@ -6,9 +6,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.Query;
+import com.pn.gulimall.product.dao.BrandDao;
 import com.pn.gulimall.product.dao.CategoryBrandRelationDao;
+import com.pn.gulimall.product.dao.CategoryDao;
+import com.pn.gulimall.product.entity.BrandEntity;
 import com.pn.gulimall.product.entity.CategoryBrandRelationEntity;
+import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.CategoryBrandRelationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -16,6 +21,11 @@ import java.util.Map;
 
 @Service("categoryBrandRelationService")
 public class CategoryBrandRelationServiceImpl extends ServiceImpl<CategoryBrandRelationDao, CategoryBrandRelationEntity> implements CategoryBrandRelationService {
+
+    @Autowired
+    private CategoryDao categoryDao;
+    @Autowired
+    private BrandDao brandDao;
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
@@ -25,6 +35,21 @@ public class CategoryBrandRelationServiceImpl extends ServiceImpl<CategoryBrandR
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public void saveDetail(CategoryBrandRelationEntity categoryBrandRelation) {
+        Long brandId = categoryBrandRelation.getBrandId();
+        Long catelogId = categoryBrandRelation.getCatelogId();
+
+        BrandEntity brandEntity = brandDao.selectById(brandId);
+        CategoryEntity categoryEntity = categoryDao.selectById(catelogId);
+
+        categoryBrandRelation.setBrandName(brandEntity.getName());
+        categoryBrandRelation.setCatelogName(categoryEntity.getName());
+
+        this.baseMapper.insert(categoryBrandRelation);
+
     }
 
 }
