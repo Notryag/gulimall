@@ -5,6 +5,10 @@ server:
 spring:
   application:
     name: gulimall-product
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   cloud:
     nacos:
       discovery:
@@ -24,3 +28,10 @@ mybatis-plus:
 logging:
   level:
     com.pn.gulimall.product.dao: debug
+
+gulimall:
+  oss:
+    enabled: ${GULIMALL_OSS_ENABLED:false}
+    region: "${GULIMALL_OSS_REGION:}"
+    bucket: "${GULIMALL_OSS_BUCKET:}"
+    public-base-url: "${GULIMALL_OSS_PUBLIC_BASE_URL:}"

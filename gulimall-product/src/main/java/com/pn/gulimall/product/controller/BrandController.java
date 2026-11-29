@@ -6,9 +6,12 @@ import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.BrandEntity;
 import com.pn.gulimall.product.service.BrandService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 
 
@@ -50,7 +53,17 @@ public class BrandController {
      * 保存
      */
     @PostMapping("/save")
-    public R save(@RequestBody BrandEntity brand){
+    public R save(@Validated @RequestBody BrandEntity brand,  BindingResult bindingResult){
+//        if(bindingResult.hasErrors()){
+//            Map<String , String> map= new HashMap<>();
+//            bindingResult.getFieldErrors().forEach(error->{
+//                String defaultMessage = error.getDefaultMessage();
+//                String field = error.getField();
+//                map.put(field, defaultMessage);
+//            });
+//            return R.error(400, "提交的数据不合法").put("data", map);
+//        }
+
 		brandService.save(brand);
 
         return R.ok();
