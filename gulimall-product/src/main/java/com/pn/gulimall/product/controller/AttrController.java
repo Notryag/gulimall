@@ -6,6 +6,7 @@ import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.service.AttrService;
 import com.pn.gulimall.product.vo.AttrDTO;
+import com.pn.gulimall.product.vo.AttrVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +29,7 @@ public class AttrController {
 
     @GetMapping("/base/list/{catelogId}")
     public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId) {
-        PageUtils page =  attrService.queryBaseAttrPage(param, catelogId);
+        PageUtils page = attrService.queryBaseAttrPage(param, catelogId);
         return R.ok().put("page", page);
     }
 
@@ -36,9 +37,8 @@ public class AttrController {
      * 列表
      */
     @GetMapping("/list")
-    public R list(@RequestParam Map<String, Object> params){
+    public R list(@RequestParam Map<String, Object> params) {
         PageUtils page = attrService.queryPage(params);
-
         return R.ok().put("page", page);
     }
 
@@ -47,18 +47,19 @@ public class AttrController {
      * 信息
      */
     @GetMapping("/info/{attrId}")
-    public R info(@PathVariable("attrId") Long attrId){
-		AttrEntity attr = attrService.getById(attrId);
+    public R info(@PathVariable("attrId") Long attrId) {
+//		AttrEntity attr = attrService.getById(attrId);
+        AttrVo respVo = attrService.getAttrInfo(attrId);
 
-        return R.ok().put("attr", attr);
+        return R.ok().put("attr", respVo);
     }
 
     /**
      * 保存
      */
     @PostMapping("/save")
-    public R save(@RequestBody AttrDTO attr){
-		attrService.saveAttr(attr);
+    public R save(@RequestBody AttrDTO attr) {
+        attrService.saveAttr(attr);
 
         return R.ok();
     }
@@ -67,8 +68,8 @@ public class AttrController {
      * 修改
      */
     @PostMapping("/update")
-    public R update(@RequestBody AttrEntity attr){
-		attrService.updateById(attr);
+    public R update(@RequestBody AttrVo attr) {
+        attrService.updateAttr(attr);
 
         return R.ok();
     }
@@ -77,8 +78,8 @@ public class AttrController {
      * 删除
      */
     @PostMapping("/delete")
-    public R delete(@RequestBody Long[] attrIds){
-		attrService.removeByIds(Arrays.asList(attrIds));
+    public R delete(@RequestBody Long[] attrIds) {
+        attrService.removeByIds(Arrays.asList(attrIds));
 
         return R.ok();
     }

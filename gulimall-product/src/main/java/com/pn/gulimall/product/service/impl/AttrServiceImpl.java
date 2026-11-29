@@ -3,6 +3,7 @@ package com.pn.gulimall.product.service.impl;
 
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.pn.gulimall.common.utils.PageUtils;
@@ -16,6 +17,7 @@ import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.entity.AttrGroupEntity;
 import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.AttrService;
+import com.pn.gulimall.product.service.CategoryService;
 import com.pn.gulimall.product.vo.AttrDTO;
 import com.pn.gulimall.product.vo.AttrVo;
 import org.springframework.beans.BeanUtils;
@@ -37,6 +39,8 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
     private AttrGroupDao attrGroupDao;
     @Autowired
     private CategoryDao categoryDao;
+    @Autowired
+    private CategoryService categoryService;
 
 
     @Override
@@ -48,6 +52,7 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
 
         return new PageUtils(page);
     }
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void saveAttr(AttrDTO attr) {
@@ -106,6 +111,48 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
         pageUtils.setList(attrVoList);
 
         return pageUtils;
+    }
+
+    @Override
+    public AttrVo getAttrInfo(Long attrId) {
+        AttrVo attrVo = new AttrVo();
+        AttrEntity attrEntity = this.getById(attrId);
+        BeanUtils.copyProperties(attrEntity, attrVo);
+
+        AttrAttrgroupRelationEntity attrAttrgroupRelationEntity = attrAttrgroupRelationDao.selectOne(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", attrId));
+        if (attrAttrgroupRelationEntity != null && attrAttrgroupRelationEntity.getAttrGroupId() != null) {
+            attrVo.setAttrGroupId(attrAttrgroupRelationEntity.getAttrGroupId());
+            AttrGroupEntity attrGroupEntity = attrGroupDao.selectById(attrAttrgroupRelationEntity.getAttrGroupId());
+            if (attrGroupEntity != null) {
+                attrVo.setGroupName(attrGroupEntity.getAttrGroupName());
+            }
+        }
+
+        Long[] catelogPath = categoryService.findCatelogPath(attrEntity.getCatelogId());
+
+        attrVo.setCatelogPath(catelogPath);
+
+        CategoryEntity categoryEntity = categoryDao.selectById(attrEntity.getCatelogId());
+        if (categoryEntity != null) {
+            attrVo.setCatelogName(categoryEntity.getName());
+        }
+        return attrVo;
+    }
+    @Transactional
+    @Override
+    public void updateAttr(AttrVo attr) {
+        AttrEntity attrEntity = new AttrEntity();
+
+        AttrAttrgroupRelationEntity attrAttrgroupRelationEntity = new AttrAttrgroupRelationEntity();
+        attrAttrgroupRelationEntity.setAttrGroupId(attr.getAttrGroupId());
+        attrAttrgroupRelationEntity.setAttrId(attr.getAttrId());
+
+        Long count = attrAttrgroupRelationDao.selectCount(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", attr.getAttrId()));
+        if (count > 0) {
+            attrAttrgroupRelationDao.update(attrAttrgroupRelationEntity, new UpdateWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", attr.getAttrId()));
+        } else {
+            attrAttrgroupRelationDao.insert(attrAttrgroupRelationEntity);
+        }
     }
 
 }
