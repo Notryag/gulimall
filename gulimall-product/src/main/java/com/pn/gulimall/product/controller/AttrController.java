@@ -27,9 +27,9 @@ public class AttrController {
     @Autowired
     private AttrService attrService;
 
-    @GetMapping("/base/list/{catelogId}")
-    public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId) {
-        PageUtils page = attrService.queryBaseAttrPage(param, catelogId);
+    @GetMapping("/{attrType}/list/{catelogId}")
+    public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId, @PathVariable("attrType") String  attrType) {
+        PageUtils page = attrService.queryBaseAttrPage(param, catelogId, attrType);
         return R.ok().put("page", page);
     }
 

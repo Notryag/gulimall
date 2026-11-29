@@ -22,7 +22,7 @@ public interface AttrService extends IService<AttrEntity> {
 
     void saveAttr(AttrDTO attr);
 
-    PageUtils queryBaseAttrPage(Map<String, Object> param, Long catelogId);
+    PageUtils queryBaseAttrPage(Map<String, Object> param, Long catelogId, String attrType);
 
     AttrVo getAttrInfo(Long attrId);
 
