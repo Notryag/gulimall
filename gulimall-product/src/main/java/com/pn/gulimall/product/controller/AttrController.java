@@ -5,6 +5,7 @@ import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.service.AttrService;
+import com.pn.gulimall.product.vo.AttrDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,6 +25,12 @@ import java.util.Map;
 public class AttrController {
     @Autowired
     private AttrService attrService;
+
+    @GetMapping("/base/list/{catelogId}")
+    public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId) {
+        PageUtils page =  attrService.queryBaseAttrPage(param, catelogId);
+        return R.ok().put("page", page);
+    }
 
     /**
      * 列表
@@ -50,8 +57,8 @@ public class AttrController {
      * 保存
      */
     @PostMapping("/save")
-    public R save(@RequestBody AttrEntity attr){
-		attrService.save(attr);
+    public R save(@RequestBody AttrDTO attr){
+		attrService.saveAttr(attr);
 
         return R.ok();
     }

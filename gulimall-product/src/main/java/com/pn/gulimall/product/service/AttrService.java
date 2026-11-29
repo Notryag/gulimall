@@ -4,6 +4,7 @@ package com.pn.gulimall.product.service;
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.AttrEntity;
+import com.pn.gulimall.product.vo.AttrDTO;
 
 import java.util.Map;
 
@@ -17,4 +18,8 @@ import java.util.Map;
 public interface AttrService extends IService<AttrEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
+
+    void saveAttr(AttrDTO attr);
+
+    PageUtils queryBaseAttrPage(Map<String, Object> param, Long catelogId);
 }
