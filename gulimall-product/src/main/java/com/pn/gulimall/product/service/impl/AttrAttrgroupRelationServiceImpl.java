@@ -9,9 +9,13 @@ import com.pn.gulimall.common.utils.Query;
 import com.pn.gulimall.product.dao.AttrAttrgroupRelationDao;
 import com.pn.gulimall.product.entity.AttrAttrgroupRelationEntity;
 import com.pn.gulimall.product.service.AttrAttrgroupRelationService;
+import com.pn.gulimall.product.vo.AttrGroupRelationVo;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service("attrAttrgroupRelationService")
@@ -25,6 +29,20 @@ public class AttrAttrgroupRelationServiceImpl extends ServiceImpl<AttrAttrgroupR
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public void saveBatch(AttrGroupRelationVo[] vos) {
+
+        List<AttrAttrgroupRelationEntity> collect = Arrays.stream(vos).map(item -> {
+            AttrAttrgroupRelationEntity attrAttrgroupRelationEntity = new AttrAttrgroupRelationEntity();
+            attrAttrgroupRelationEntity.setAttrGroupId(item.getAttrGroupId());
+            attrAttrgroupRelationEntity.setAttrId(item.getAttrId());
+            return attrAttrgroupRelationEntity;
+        }).collect(Collectors.toList());
+
+
+        this.saveBatch(collect);
     }
 
 }

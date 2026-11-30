@@ -20,14 +20,18 @@ import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.AttrService;
 import com.pn.gulimall.product.service.CategoryService;
 import com.pn.gulimall.product.vo.AttrDTO;
+import com.pn.gulimall.product.vo.AttrGroupRelationVo;
 import com.pn.gulimall.product.vo.AttrVo;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 @Service("attrService")
@@ -162,6 +166,67 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
                 attrAttrgroupRelationDao.insert(attrAttrgroupRelationEntity);
             }
         }
+    }
+
+    @Override
+    public List<AttrEntity> getRelationAttr(Long attrgroupId) {
+
+        List<AttrAttrgroupRelationEntity> relationEntities = attrAttrgroupRelationDao.selectList(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", attrgroupId));
+
+        List<Long> attrIds = relationEntities.stream().map(attr -> {
+            return attr.getAttrId();
+        }).collect(Collectors.toList());
+
+        List<AttrEntity> attrEntities = this.listByIds(attrIds);
+        return attrEntities;
+
+    }
+
+    @Override
+    public void deleteRelation(AttrGroupRelationVo[] vos) {
+        if (vos.length == 0) {
+            return;
+        }
+//        attrAttrgroupRelationDao.delete(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", 1L).eq("attr_group_id", 1L));
+        List<AttrAttrgroupRelationEntity> collect = Arrays.asList(vos).stream().map(item -> {
+            AttrAttrgroupRelationEntity attrAttrgroupRelationEntity = new AttrAttrgroupRelationEntity();
+            BeanUtils.copyProperties(item, attrAttrgroupRelationEntity);
+            return attrAttrgroupRelationEntity;
+        }).collect(Collectors.toList());
+        attrAttrgroupRelationDao.deleteBatchRelation(collect);
+    }
+
+    @Override
+    public PageUtils getNoRelationAttr(Map<String, Object> params, Long attrgroupId) {
+        IPage<AttrEntity> page = new Query<AttrEntity>().getPage(params);
+        AttrGroupEntity group = attrGroupDao.selectById(attrgroupId);
+        if (group == null || group.getCatelogId() == null) {
+            return new PageUtils(page);
+        }
+
+        // 排除已被同分类下任一分组关联的基本属性。
+        QueryWrapper<AttrEntity> wrapper = new QueryWrapper<AttrEntity>()
+                .eq("catelog_id", group.getCatelogId())
+                .eq("attr_type", ProductConstant.AttrEnum.ATTR_TYPE_BASE.getCode())
+                .notExists("""
+                        SELECT 1
+                        FROM pms_attr_attrgroup_relation relation
+                        JOIN pms_attr_group related_group ON related_group.attr_group_id = relation.attr_group_id
+                        WHERE relation.attr_id = pms_attr.attr_id
+                          AND related_group.catelog_id = pms_attr.catelog_id
+                        """)
+                .orderByAsc("attr_id");
+
+        String key = Objects.toString(params.get("key"), "").trim();
+        if (!key.isEmpty()) {
+            if (key.matches("[0-9]+")) {
+                wrapper.and(query -> query.eq("attr_id", key).or().like("attr_name", key));
+            } else {
+                wrapper.like("attr_name", key);
+            }
+        }
+
+        return new PageUtils(this.page(page, wrapper));
     }
 
 }

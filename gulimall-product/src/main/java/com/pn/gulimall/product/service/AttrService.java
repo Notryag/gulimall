@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.vo.AttrDTO;
+import com.pn.gulimall.product.vo.AttrGroupRelationVo;
 import com.pn.gulimall.product.vo.AttrVo;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -27,4 +29,10 @@ public interface AttrService extends IService<AttrEntity> {
     AttrVo getAttrInfo(Long attrId);
 
     void updateAttr(AttrVo attr);
+
+    List<AttrEntity> getRelationAttr(Long attrgroupId);
+
+    void deleteRelation(AttrGroupRelationVo[] vos);
+
+    PageUtils getNoRelationAttr(Map<String, Object> params, Long attrgroupId);
 }

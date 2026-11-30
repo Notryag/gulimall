@@ -4,6 +4,7 @@ package com.pn.gulimall.product.service;
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.AttrAttrgroupRelationEntity;
+import com.pn.gulimall.product.vo.AttrGroupRelationVo;
 
 import java.util.Map;
 
@@ -17,4 +18,6 @@ import java.util.Map;
 public interface AttrAttrgroupRelationService extends IService<AttrAttrgroupRelationEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
+
+    void saveBatch(AttrGroupRelationVo[] vos);
 }
