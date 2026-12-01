@@ -1,11 +1,16 @@
 // Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
 package com.pn.gulimall.ware.controller;
 
+import com.pn.gulimall.common.exception.BizCodeEnum;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
 import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
+import com.pn.gulimall.ware.vo.PurchaseDoneVO;
+import com.pn.gulimall.ware.vo.PurchaseMergeVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,8 +46,35 @@ public class PurchaseController {
 
         return R.ok().put("page", page);
     }
+    @RequestMapping("/unreceive/list")
+    // @RequiresPermissions("ware:purchase:list")
+    public R unReceivedList(@RequestParam Map<String, Object> params){
+        PageUtils page = purchaseService.queryPageUnreceived(params);
 
+        return R.ok().put("page", page);
+    }
+//    purchase/merge
+    @PostMapping("/merge")
+    public R mergePurchase(@RequestBody PurchaseMergeVO purchaseMergeVO) {
+        if (purchaseService.mergePurchase(purchaseMergeVO)) {
+            return R.ok();
+        }
+        return R.error(BizCodeEnum.WARE_PURCHASE_MERGE_FAILED.getCode(),
+                BizCodeEnum.WARE_PURCHASE_MERGE_FAILED.getMessage());
+    }
 
+    @PostMapping("/receive")
+    public R receivePurchase(@RequestBody List<Long> purchaseIds) {
+        purchaseService.receivePurchase(purchaseIds);
+        return R.ok();
+    }
+
+    @PostMapping("/done")
+    public R done(@RequestBody PurchaseDoneVO purchaseDoneVO) {
+        purchaseService.purchaseDone(purchaseDoneVO);
+        return R.ok();
+
+    }
     /**
      * 信息
      */
@@ -58,6 +90,8 @@ public class PurchaseController {
      */
     @PostMapping("/save")
     public R save(@RequestBody PurchaseEntity purchase){
+        purchase.setUpdateTime(new Date());
+        purchase.setCreateTime(new Date());
 		purchaseService.save(purchase);
 
         return R.ok();

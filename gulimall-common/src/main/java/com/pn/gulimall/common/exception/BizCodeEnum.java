@@ -10,6 +10,7 @@ public enum BizCodeEnum {
     PHONE_EXIST_EXCEPTION(15002,"存在相同的手机号"),
     NO_STOCK_EXCEPTION(21000,"商品库存不足"),
     LOGINACCT_PASSWORD_EXCEPTION(15003,"账号或密码错误"),
+    WARE_PURCHASE_MERGE_FAILED(11001, "无法将采购项合并到已被领取的采购单")
     ;
     private int code;
     private String message;

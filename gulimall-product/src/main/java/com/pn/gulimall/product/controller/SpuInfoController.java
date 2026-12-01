@@ -31,8 +31,9 @@ public class SpuInfoController {
      */
     @GetMapping("/list")
     public R list(@RequestParam Map<String, Object> params){
-        PageUtils page = spuInfoService.queryPage(params);
+//        PageUtils page = spuInfoService.queryPage(params);
 
+        PageUtils page = spuInfoService.queryPageCondition(params);
         return R.ok().put("page", page);
     }
 

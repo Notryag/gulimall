@@ -1,6 +1,7 @@
 // Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
 package com.pn.gulimall.ware.service.impl;
 
+import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -19,9 +20,22 @@ public class WareInfoServiceImpl extends ServiceImpl<WareInfoDao, WareInfoEntity
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
+        QueryWrapper<WareInfoEntity> queryWrapper = new QueryWrapper<>();
+
+        String key = (String)params.get("key");
+        if (StringUtils.isNotBlank(key)) {
+            queryWrapper.and(wrapper -> {
+                wrapper.eq("id", key)
+                        .or().like("name", key)
+                        .or().like("address", key)
+                        .or().like("areacode", key);
+            });
+        }
+
+
         IPage<WareInfoEntity> page = this.page(
                 new Query<WareInfoEntity>().getPage(params),
-                new QueryWrapper<WareInfoEntity>()
+                queryWrapper
         );
 
         return new PageUtils(page);

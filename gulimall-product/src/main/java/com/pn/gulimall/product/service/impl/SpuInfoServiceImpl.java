@@ -162,6 +162,39 @@ public class SpuInfoServiceImpl extends ServiceImpl<SpuInfoDao, SpuInfoEntity> i
 
     }
 
+    @Override
+    public PageUtils queryPageCondition(Map<String, Object> params) {
+        QueryWrapper<SpuInfoEntity> queryWrapper = new QueryWrapper<>();
+
+        String key = (String) params.get("key");
+        if (StringUtils.isNotEmpty(key)) {
+            queryWrapper.and(wrapper -> {
+                wrapper.eq("sku_id", key).or().like("sku_name", key);
+            });
+        }
+
+        String catelogId = (String) params.get("catelogId");
+        if (isValidId(catelogId)) {
+            queryWrapper.eq("catalog_id", catelogId);
+        }
+
+        String brandId = (String) params.get("brandId");
+        if (isValidId(brandId)) {
+            queryWrapper.eq("brand_id", brandId);
+        }
+
+        String status = (String) params.get("status");
+        if (isValidId(status)) {
+            queryWrapper.eq("publish_status", status);
+        }
+
+
+
+        IPage<SpuInfoEntity> page = this.page(new Query<SpuInfoEntity>().getPage(params), queryWrapper);
+
+        return new PageUtils(page);
+    }
+
     private static <T> List<T> orEmpty(List<T> values) {
         return values == null ? List.of() : values;
     }
@@ -174,5 +207,8 @@ public class SpuInfoServiceImpl extends ServiceImpl<SpuInfoDao, SpuInfoEntity> i
         if (response == null || !Integer.valueOf(0).equals(response.getCode())) {
             throw new IllegalStateException(message);
         }
+    }
+    private boolean isValidId(String key) {
+        return !StringUtils.isEmpty(key) && !"0".equalsIgnoreCase(key);
     }
 }
