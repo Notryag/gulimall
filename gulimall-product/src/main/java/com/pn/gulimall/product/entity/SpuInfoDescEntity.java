@@ -1,10 +1,13 @@
 // Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
 package com.pn.gulimall.product.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.io.Serializable;
+
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -15,6 +18,7 @@ import lombok.Data;
  * @date 2020-09-13 10:48:45
  */
 @Data
+@Builder
 @TableName("pms_spu_info_desc")
 public class SpuInfoDescEntity implements Serializable {
 	private static final long serialVersionUID = 1L;
@@ -22,7 +26,7 @@ public class SpuInfoDescEntity implements Serializable {
 	/**
 	 * 商品id
 	 */
-	@TableId
+	@TableId(type = IdType.INPUT)
 	private Long spuId;
 	/**
 	 * 商品介绍

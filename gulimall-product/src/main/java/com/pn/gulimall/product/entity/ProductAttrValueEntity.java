@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.io.Serializable;
+
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -15,6 +17,7 @@ import lombok.Data;
  * @date 2020-09-13 10:48:45
  */
 @Data
+@Builder
 @TableName("pms_product_attr_value")
 public class ProductAttrValueEntity implements Serializable {
 	private static final long serialVersionUID = 1L;

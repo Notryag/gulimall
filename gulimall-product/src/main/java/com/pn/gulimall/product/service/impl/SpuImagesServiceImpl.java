@@ -11,7 +11,9 @@ import com.pn.gulimall.product.entity.SpuImagesEntity;
 import com.pn.gulimall.product.service.SpuImagesService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service("spuImagesService")
@@ -25,6 +27,20 @@ public class SpuImagesServiceImpl extends ServiceImpl<SpuImagesDao, SpuImagesEnt
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public void saveImages(Long id, List<String> images) {
+        if(images != null && !images.isEmpty()){
+
+            List<SpuImagesEntity> collect = images.stream().map(img -> {
+                SpuImagesEntity entity = new SpuImagesEntity();
+                entity.setSpuId(id);
+                entity.setImgUrl(img);
+                return entity;
+            }).collect(Collectors.toList());
+            this.saveBatch(collect);
+        }
     }
 
 }

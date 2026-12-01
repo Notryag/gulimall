@@ -4,6 +4,7 @@ package com.pn.gulimall.coupon.controller;
 import java.util.Arrays;
 import java.util.Map;
 
+import com.pn.gulimall.common.to.SkuReductionTo;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,11 @@ public class SkuFullReductionController {
         return R.ok().put("page", page);
     }
 
+    @PostMapping("/saveinfo")
+    public R saveSkuReduction(@RequestBody SkuReductionTo skuReductionTo){
+        skuFullReductionService.saveInfo(skuReductionTo);
+        return R.ok();
+    }
 
     /**
      * 信息

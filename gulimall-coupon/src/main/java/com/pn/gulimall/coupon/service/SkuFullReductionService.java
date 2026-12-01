@@ -2,6 +2,7 @@
 package com.pn.gulimall.coupon.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
+import com.pn.gulimall.common.to.SkuReductionTo;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.coupon.entity.SkuFullReductionEntity;
 
@@ -17,4 +18,6 @@ import java.util.Map;
 public interface SkuFullReductionService extends IService<SkuFullReductionEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
+
+    void saveInfo(SkuReductionTo skuReductionTo);
 }
