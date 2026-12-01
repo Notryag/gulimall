@@ -49,6 +49,12 @@ spring:
                 - Path=/api/thirdparty/**
               filters:
                 - RewritePath=/api/thirdparty/(?<segment>/?.*),/$\{segment}
+            - id: member-route
+              uri: lb://gulimall-member
+              predicates:
+                - Path=/api/member/**
+              filters:
+                - RewritePath=/api/(?<segment>/?.*),/$\{segment}
 
             - id: admin-login
               uri: lb://gulimall-admin

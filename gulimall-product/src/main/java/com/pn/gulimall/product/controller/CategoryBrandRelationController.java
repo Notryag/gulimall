@@ -4,15 +4,18 @@ package com.pn.gulimall.product.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
+import com.pn.gulimall.product.entity.BrandEntity;
 import com.pn.gulimall.product.entity.CategoryBrandRelationEntity;
 import com.pn.gulimall.product.service.BrandService;
 import com.pn.gulimall.product.service.CategoryBrandRelationService;
+import com.pn.gulimall.product.vo.BrandVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 /**
@@ -29,6 +32,22 @@ public class CategoryBrandRelationController {
     private CategoryBrandRelationService categoryBrandRelationService;
     @Autowired
     private BrandService brandService;
+
+//    categorybrandrelation/brands
+
+    @GetMapping("/brands/list")
+    public R relationBrandList(@RequestParam(value = "catId", required = true) Long catId){
+        List<BrandEntity> vos = categoryBrandRelationService.getBrandsByCatId(catId);
+
+        List<BrandVo> collect = vos.stream().map(v -> {
+            BrandVo brandVo = new BrandVo();
+            brandVo.setBrandId(v.getBrandId());
+            brandVo.setBrandName(v.getName());
+            return brandVo;
+        }).collect(Collectors.toList());
+
+        return R.ok().put("data", collect);
+    }
 
     @GetMapping("/catelog/list")
     public R catelogList(@RequestParam("brandId") Long brandId){

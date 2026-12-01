@@ -6,6 +6,7 @@ import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.vo.AttrDTO;
 import com.pn.gulimall.product.vo.AttrGroupRelationVo;
+import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
 import com.pn.gulimall.product.vo.AttrVo;
 
 import java.util.List;
@@ -35,4 +36,5 @@ public interface AttrService extends IService<AttrEntity> {
     void deleteRelation(AttrGroupRelationVo[] vos);
 
     PageUtils getNoRelationAttr(Map<String, Object> params, Long attrgroupId);
+
 }

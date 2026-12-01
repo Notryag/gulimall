@@ -21,6 +21,7 @@ import com.pn.gulimall.product.service.AttrService;
 import com.pn.gulimall.product.service.CategoryService;
 import com.pn.gulimall.product.vo.AttrDTO;
 import com.pn.gulimall.product.vo.AttrGroupRelationVo;
+import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
 import com.pn.gulimall.product.vo.AttrVo;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,7 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
     private CategoryDao categoryDao;
     @Autowired
     private CategoryService categoryService;
+
 
 
     @Override
@@ -85,7 +87,7 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
             queryWrapper.eq("catelog_id", catelogId);
         }
 
-        String key = params.get("key").toString();
+        String key = (String) params.get("key");
         if (StringUtils.isNotBlank(key)) {
             queryWrapper.and(wrapper -> wrapper.eq("attr_id", key).or().like("attr_name", key));
         }
@@ -171,7 +173,7 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
     @Override
     public List<AttrEntity> getRelationAttr(Long attrgroupId) {
 
-        List<AttrAttrgroupRelationEntity> relationEntities = attrAttrgroupRelationDao.selectList(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_id", attrgroupId));
+        List<AttrAttrgroupRelationEntity> relationEntities = attrAttrgroupRelationDao.selectList(new QueryWrapper<AttrAttrgroupRelationEntity>().eq("attr_group_id", attrgroupId));
 
         List<Long> attrIds = relationEntities.stream().map(attr -> {
             return attr.getAttrId();
@@ -228,5 +230,7 @@ public class AttrServiceImpl extends ServiceImpl<AttrDao, AttrEntity> implements
 
         return new PageUtils(this.page(page, wrapper));
     }
+
+
 
 }

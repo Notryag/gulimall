@@ -6,11 +6,13 @@ import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.service.AttrService;
 import com.pn.gulimall.product.vo.AttrDTO;
+import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
 import com.pn.gulimall.product.vo.AttrVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 
@@ -28,10 +30,11 @@ public class AttrController {
     private AttrService attrService;
 
     @GetMapping("/{attrType}/list/{catelogId}")
-    public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId, @PathVariable("attrType") String  attrType) {
+    public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId, @PathVariable("attrType") String attrType) {
         PageUtils page = attrService.queryBaseAttrPage(param, catelogId, attrType);
         return R.ok().put("page", page);
     }
+
 
     /**
      * 列表

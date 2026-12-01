@@ -9,15 +9,26 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.Query;
 import com.pn.gulimall.product.dao.AttrGroupDao;
+import com.pn.gulimall.product.entity.AttrEntity;
 import com.pn.gulimall.product.entity.AttrGroupEntity;
 import com.pn.gulimall.product.service.AttrGroupService;
+import com.pn.gulimall.product.service.AttrService;
+import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service("attrGroupService")
 public class AttrGroupServiceImpl extends ServiceImpl<AttrGroupDao, AttrGroupEntity> implements AttrGroupService {
+    @Autowired
+    private AttrGroupDao attrGroupDao;
+    @Autowired
+    private AttrService attrService;
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
@@ -55,6 +66,22 @@ public class AttrGroupServiceImpl extends ServiceImpl<AttrGroupDao, AttrGroupEnt
             IPage<AttrGroupEntity> page = this.page(new Query<AttrGroupEntity>().getPage(params),wrapper);
             return new PageUtils(page);
         }
+    }
+
+    @Override
+    public List<AttrGroupWithAttrVo> getAttrGroupWithAttrsByCatelogId(Long catelogId) {
+        List<AttrGroupEntity> attrGroupEntities = attrGroupDao.selectList(new QueryWrapper<AttrGroupEntity>().eq("catelog_id", catelogId));
+
+        List<AttrGroupWithAttrVo> collect = attrGroupEntities.stream().map(group -> {
+            AttrGroupWithAttrVo attrGroupWithAttrVo = new AttrGroupWithAttrVo();
+            BeanUtils.copyProperties(group, attrGroupWithAttrVo);
+            List<AttrEntity> relationAttr = attrService.getRelationAttr(group.getAttrGroupId());
+            attrGroupWithAttrVo.setAttrs(relationAttr);
+
+            return attrGroupWithAttrVo;
+        }).collect(Collectors.toList());
+
+        return collect;
     }
 
 }
