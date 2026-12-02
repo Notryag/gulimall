@@ -86,6 +86,11 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryDao, CategoryEntity
         categoryBrandRelationService.updateCategory(category.getCatId(), category.getName());
     }
 
+    @Override
+    public List<CategoryEntity> getLevel1Categories() {
+        return this.list(new QueryWrapper<CategoryEntity>().eq("parent_cid", 0));
+    }
+
     private List<Long> findParentPaths(Long catelogId, List<Long> list) {
         list.add(catelogId);
         CategoryEntity category = this.getById(catelogId);

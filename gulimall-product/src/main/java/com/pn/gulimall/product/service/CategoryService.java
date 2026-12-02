@@ -26,4 +26,10 @@ public interface CategoryService extends IService<CategoryEntity> {
     Long[] findCatelogPath(Long catelogId);
 
     void updateCascade(CategoryEntity category);
+
+    /**
+     * 得到所有的一级分类
+     * @return
+     */
+    List<CategoryEntity> getLevel1Categories();
 }

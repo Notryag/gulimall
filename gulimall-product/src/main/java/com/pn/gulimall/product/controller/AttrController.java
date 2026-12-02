@@ -4,7 +4,9 @@ package com.pn.gulimall.product.controller;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
 import com.pn.gulimall.product.entity.AttrEntity;
+import com.pn.gulimall.product.entity.ProductAttrValueEntity;
 import com.pn.gulimall.product.service.AttrService;
+import com.pn.gulimall.product.service.ProductAttrValueService;
 import com.pn.gulimall.product.vo.AttrDTO;
 import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
 import com.pn.gulimall.product.vo.AttrVo;
@@ -28,11 +30,19 @@ import java.util.Map;
 public class AttrController {
     @Autowired
     private AttrService attrService;
+    @Autowired
+    private ProductAttrValueService productAttrValueService;
 
     @GetMapping("/{attrType}/list/{catelogId}")
     public R baseAttrList(@RequestParam Map<String, Object> param, @PathVariable("catelogId") Long catelogId, @PathVariable("attrType") String attrType) {
         PageUtils page = attrService.queryBaseAttrPage(param, catelogId, attrType);
         return R.ok().put("page", page);
+    }
+    @GetMapping("/base/listforspu/{spuId}")
+    public R baseAttrListForSpu(@PathVariable("spuId") Long spuId) {
+
+        List<ProductAttrValueEntity> data = productAttrValueService.baseAttrListForSpu(spuId);
+        return R.ok().put("data", data);
     }
 
 
@@ -76,6 +86,14 @@ public class AttrController {
 
         return R.ok();
     }
+
+    @PostMapping("/update/{spuId}")
+    public R updateForSpu(@PathVariable("spuId") Long spuId,
+                          @RequestBody List<ProductAttrValueEntity> list) {
+        productAttrValueService.updateSpuAttr(spuId, list);
+        return R.ok();
+    }
+
 
     /**
      * 删除

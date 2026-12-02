@@ -10,9 +10,11 @@ import com.pn.gulimall.product.dao.ProductAttrValueDao;
 import com.pn.gulimall.product.entity.ProductAttrValueEntity;
 import com.pn.gulimall.product.service.ProductAttrValueService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service("productAttrValueService")
@@ -32,5 +34,27 @@ public class ProductAttrValueServiceImpl extends ServiceImpl<ProductAttrValueDao
     public void saveProductAttr(List<ProductAttrValueEntity> attrValueEntities) {
         this.saveBatch(attrValueEntities);
     }
+
+    @Override
+    public List<ProductAttrValueEntity> baseAttrListForSpu(Long spuId) {
+
+        List<ProductAttrValueEntity> spuId1 = this.baseMapper.selectList(new QueryWrapper<ProductAttrValueEntity>().eq("spu_id", spuId));
+        return spuId1;
+    }
+
+    @Transactional
+    @Override
+    public void updateSpuAttr(Long spuId, List<ProductAttrValueEntity> productAttrValueEntities) {
+        this.baseMapper.delete(new QueryWrapper<ProductAttrValueEntity>().eq("spu_id", spuId));
+
+        List<ProductAttrValueEntity> attrValueEntities = productAttrValueEntities.stream().map(entity -> {
+            entity.setSpuId(spuId);
+            return entity;
+        }).collect(Collectors.toList());
+
+        this.saveBatch(attrValueEntities);
+
+    }
+
 
 }

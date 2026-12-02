@@ -4,6 +4,7 @@ package com.pn.gulimall.product.service;
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.AttrEntity;
+import com.pn.gulimall.product.entity.ProductAttrValueEntity;
 import com.pn.gulimall.product.vo.AttrDTO;
 import com.pn.gulimall.product.vo.AttrGroupRelationVo;
 import com.pn.gulimall.product.vo.AttrGroupWithAttrVo;
