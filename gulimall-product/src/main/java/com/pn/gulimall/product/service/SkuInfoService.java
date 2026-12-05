@@ -4,6 +4,7 @@ package com.pn.gulimall.product.service;
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.SkuInfoEntity;
+import com.pn.gulimall.product.vo.ItemDetailVO;
 
 import java.util.Map;
 
@@ -21,4 +22,8 @@ public interface SkuInfoService extends IService<SkuInfoEntity> {
     void saveSkuInfo(SkuInfoEntity skuInfoEntity);
 
     PageUtils queryPageCondition(Map<String, Object> params);
+
+    ItemDetailVO detail(String skuId);
+
+    ItemDetailVO detail(Long skuId);
 }

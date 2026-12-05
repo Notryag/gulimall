@@ -4,6 +4,7 @@ package com.pn.gulimall.product.service;
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.product.entity.CategoryEntity;
+import com.pn.gulimall.product.vo.Catelog2VO;
 
 import java.util.List;
 import java.util.Map;
@@ -32,4 +33,10 @@ public interface CategoryService extends IService<CategoryEntity> {
      * @return
      */
     List<CategoryEntity> getLevel1Categories();
+
+    /**
+     * 首页三级分类渲染所需要的的数据模型
+     * @return
+     */
+    Map<String, List<Catelog2VO>> getCatelogJson();
 }

@@ -2,9 +2,11 @@
 package com.pn.gulimall.ware.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
+import com.pn.gulimall.common.to.SkuStockTO;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.ware.entity.WareSkuEntity;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -19,4 +21,8 @@ public interface WareSkuService extends IService<WareSkuEntity> {
     PageUtils queryPage(Map<String, Object> params);
 
     boolean addStock(Long wareId, Long skuId, Integer skuNum);
+
+    Long getSkuStock(Long skuId);
+
+    List<SkuStockTO> getSkusStock(List<Long> skuIds);
 }

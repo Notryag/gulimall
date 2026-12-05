@@ -4,6 +4,7 @@ package com.pn.gulimall.ware.dao;
 import com.pn.gulimall.ware.entity.WareSkuEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 /**
  * 商品库存
@@ -15,4 +16,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface WareSkuDao extends BaseMapper<WareSkuEntity> {
 
+    @Select("SELECT SUM(stock - stock_locked) FROM wms_ware_sku WHERE sku_id = #{skuId}")
+    Long getSkuStock(Long skuId);
 }

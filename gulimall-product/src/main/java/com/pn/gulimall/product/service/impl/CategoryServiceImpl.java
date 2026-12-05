@@ -10,12 +10,15 @@ import com.pn.gulimall.product.dao.CategoryDao;
 import com.pn.gulimall.product.entity.CategoryEntity;
 import com.pn.gulimall.product.service.CategoryBrandRelationService;
 import com.pn.gulimall.product.service.CategoryService;
+import com.pn.gulimall.product.vo.Catelog2VO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -89,6 +92,34 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryDao, CategoryEntity
     @Override
     public List<CategoryEntity> getLevel1Categories() {
         return this.list(new QueryWrapper<CategoryEntity>().eq("parent_cid", 0));
+    }
+
+    @Override
+    public Map<String, List<Catelog2VO>> getCatelogJson() {
+        Comparator<CategoryEntity> sortOrder = Comparator
+                .comparingInt((CategoryEntity category) -> category.getSort() == null ? 0 : category.getSort())
+                .thenComparing(CategoryEntity::getCatId);
+        Map<Long, List<CategoryEntity>> childrenByParentId = baseMapper.selectList(null).stream()
+                .filter(category -> category.getParentCid() != null)
+                .sorted(sortOrder)
+                .collect(Collectors.groupingBy(CategoryEntity::getParentCid));
+
+        Map<String, List<Catelog2VO>> catalog = new LinkedHashMap<>();
+        for (CategoryEntity level1 : childrenByParentId.getOrDefault(0L, List.of())) {
+            String level1Id = level1.getCatId().toString();
+            List<Catelog2VO> level2List = new ArrayList<>();
+            for (CategoryEntity level2 : childrenByParentId.getOrDefault(level1.getCatId(), List.of())) {
+                String level2Id = level2.getCatId().toString();
+                List<Catelog2VO.Catelog3VO> level3List =
+                        childrenByParentId.getOrDefault(level2.getCatId(), List.of()).stream()
+                                .map(level3 -> new Catelog2VO.Catelog3VO(
+                                        level2Id, level3.getCatId().toString(), level3.getName()))
+                                .toList();
+                level2List.add(new Catelog2VO(level1Id, level3List, level2Id, level2.getName()));
+            }
+            catalog.put(level1Id, level2List);
+        }
+        return catalog;
     }
 
     private List<Long> findParentPaths(Long catelogId, List<Long> list) {

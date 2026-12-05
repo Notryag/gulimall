@@ -8,7 +8,11 @@ import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.Query;
 import com.pn.gulimall.product.dao.ProductAttrValueDao;
 import com.pn.gulimall.product.entity.ProductAttrValueEntity;
+import com.pn.gulimall.product.entity.SpuInfoEntity;
 import com.pn.gulimall.product.service.ProductAttrValueService;
+import com.pn.gulimall.product.service.SpuInfoService;
+import com.pn.gulimall.product.vo.ItemAttrGroupWithAttrVO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +23,9 @@ import java.util.stream.Collectors;
 
 @Service("productAttrValueService")
 public class ProductAttrValueServiceImpl extends ServiceImpl<ProductAttrValueDao, ProductAttrValueEntity> implements ProductAttrValueService {
+
+    @Autowired
+    private SpuInfoService spuInfoService;
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
@@ -54,6 +61,12 @@ public class ProductAttrValueServiceImpl extends ServiceImpl<ProductAttrValueDao
 
         this.saveBatch(attrValueEntities);
 
+    }
+
+    @Override
+    public List<ItemAttrGroupWithAttrVO> getAttrsWithAttrGroupBySpuId(Long spuId) {
+        SpuInfoEntity spuInfoEntity = spuInfoService.getById(spuId);
+        return baseMapper.getAttrsWithAttrGroup(spuId, spuInfoEntity.getCatalogId());
     }
 
 

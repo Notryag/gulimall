@@ -9,8 +9,10 @@ import com.pn.gulimall.common.utils.Query;
 import com.pn.gulimall.product.dao.SkuSaleAttrValueDao;
 import com.pn.gulimall.product.entity.SkuSaleAttrValueEntity;
 import com.pn.gulimall.product.service.SkuSaleAttrValueService;
+import com.pn.gulimall.product.vo.ItemSaleAttrVO;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 
@@ -25,6 +27,12 @@ public class SkuSaleAttrValueServiceImpl extends ServiceImpl<SkuSaleAttrValueDao
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public List<ItemSaleAttrVO> allAttrValueWIthSkuBySpuId(Long spuId) {
+
+        return this.baseMapper.allAttrValueWithSkuBySpuId(spuId);
     }
 
 }

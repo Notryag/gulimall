@@ -60,7 +60,7 @@ public class PurchaseController {
             return R.ok();
         }
         return R.error(BizCodeEnum.WARE_PURCHASE_MERGE_FAILED.getCode(),
-                BizCodeEnum.WARE_PURCHASE_MERGE_FAILED.getMessage());
+                BizCodeEnum.WARE_PURCHASE_MERGE_FAILED.getMsg());
     }
 
     @PostMapping("/receive")

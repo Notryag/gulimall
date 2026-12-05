@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.pn.gulimall.common.to.SkuInfoTO;
+import com.pn.gulimall.common.to.SkuStockTO;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.Query;
 import com.pn.gulimall.common.utils.R;
@@ -16,6 +17,7 @@ import com.pn.gulimall.ware.service.WareSkuService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 
@@ -72,6 +74,25 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
         wareSkuEntity.setId(entity.getId());
         wareSkuEntity.setStock(entity.getStock() + skuNum);
         return this.updateById(wareSkuEntity);
+    }
+
+    @Override
+    public Long getSkuStock(Long skuId) {
+
+        return baseMapper.getSkuStock(skuId);
+    }
+
+    @Override
+    public List<SkuStockTO> getSkusStock(List<Long> skuIds) {
+
+        List<SkuStockTO> list = skuIds.stream().map(skuId -> {
+            SkuStockTO skuStockTO = new SkuStockTO();
+            Long skuStock = baseMapper.getSkuStock(skuId);
+            skuStockTO.setSkuId(skuId);
+            skuStockTO.setStock(skuStock == null ? 0 : skuStock);
+            return skuStockTO;
+        }).toList();
+        return list;
     }
 
     private boolean isValidId(String key) {

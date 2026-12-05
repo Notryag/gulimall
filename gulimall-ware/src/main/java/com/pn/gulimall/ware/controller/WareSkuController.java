@@ -1,9 +1,11 @@
 // Adapted from xdwangwei/gulimall (ff16b41), Apache-2.0. Packages and local CRUD wiring adjusted.
 package com.pn.gulimall.ware.controller;
 
+import com.pn.gulimall.common.to.SkuStockTO;
 import com.pn.gulimall.common.utils.PageUtils;
 import com.pn.gulimall.common.utils.R;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +42,21 @@ public class WareSkuController {
         PageUtils page = wareSkuService.queryPage(params);
 
         return R.ok().put("page", page);
+    }
+
+    @RequestMapping("/stock/batch")
+    public R getSkuStockBatch(@RequestBody List<Long> skuIds) {
+        List<SkuStockTO> skuStockTOS = wareSkuService.getSkusStock(skuIds);
+        R ok = R.ok();
+        ok.setData(skuStockTOS);
+        return ok;
+    }
+
+
+    @RequestMapping("/stock/{skuId}")
+    public R getSkuStock(@PathVariable("skuId") Long skuId) {
+        Long stock  = wareSkuService.getSkuStock(skuId);
+        return R.ok().setData(stock);
     }
 
 
